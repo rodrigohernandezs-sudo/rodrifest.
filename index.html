@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>¡Invitación Pokémon!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --poke-red: #ef5350;
+            --poke-white: #f0f0f0;
+            --poke-dark: #333;
+        }
+
+        body {
+            background-color: #222;
+            font-family: 'Press Start 2P', cursive;
+            overflow: hidden; /* Evita scroll accidental en iOS antes de abrir */
+            touch-action: none; /* Desactiva gestos del navegador para capturar el toque */
+            -webkit-tap-highlight-color: transparent;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Pokéball Styles */
+        .pokeball-container {
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            display: inline-block;
+            z-index: 20;
+        }
+
+        .pokeball {
+            width: 220px;
+            height: 220px;
+            background: linear-gradient(var(--poke-red) 50%, var(--poke-white) 50%);
+            border-radius: 50%;
+            border: 10px solid var(--poke-dark);
+            position: relative;
+            box-shadow: inset -10px -10px 0 rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.5);
+            animation: idle-shake 3s infinite ease-in-out;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .pokeball::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 10px;
+            background: var(--poke-dark);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .center-button {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: var(--poke-white);
+            border: 8px solid var(--poke-dark);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        @keyframes idle-shake {
+            0%, 100% { transform: rotate(0deg); }
+            10% { transform: rotate(-5deg); }
+            20% { transform: rotate(5deg); }
+            30% { transform: rotate(0deg); }
+        }
+
+        /* Opening Animation */
+        .opened .pokeball {
+            transform: scale(15);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Invitation Card */
+        .card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            width: 90%;
+            max-width: 400px;
+            max-height: 85vh;
+            background: #fff;
+            border: 6px solid #333;
+            border-radius: 15px;
+            padding: 15px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: 100;
+            overflow-y: auto;
+            box-shadow: 0 0 0 100vmax rgba(0,0,0,0.9);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .card.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .content-inner {
+            border: 4px solid #88d1d1;
+            padding: 20px 10px;
+            border-radius: 10px;
+            background: #f8fcfc;
+            text-align: center;
+        }
+
+        h1 { color: #e63946; font-size: 0.75rem; margin-bottom: 8px; line-height: 1.4; }
+
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 110;
+            animation: fly 1s forwards;
+        }
+
+        @keyframes fly {
+            to { transform: translate(var(--tw-x), var(--tw-y)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pokéball Screen -->
+    <div id="wrapper" class="text-center">
+        <p class="text-white text-[10px] mb-8 animate-pulse">¡UN POKÉMON SALVAJE APARECIÓ!</p>
+        
+        <div class="pokeball-container" id="pokeballTrigger">
+            <div class="pokeball">
+                <div class="center-button"></div>
+            </div>
+        </div>
+        
+        <p class="text-gray-400 text-[8px] mt-8 uppercase">Toca la Pokébola para abrir</p>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="audioOpen" preload="auto">
+        <source src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="audioPikachu" preload="auto">
+        <source src="https://www.soundboard.com/handler/DownLoadTrack.ashx?cliptoken=6697621c-43f1-432a-8742-1e9058b29f04" type="audio/mpeg">
+    </audio>
+    <audio id="audioTheme" loop preload="auto">
+        <source src="https://vgmsite.com/soundtracks/pokemon-gameboy-sound-collection/vttvtybi/106-pokemon%20center.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Invitation Card Content -->
+    <div id="invitationCard" class="card">
+        <div class="content-inner">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu" class="w-20 mx-auto mb-4 animate-bounce">
+            
+            <h1>¡PREPÁRENSE PARA LOS PROBLEMAS!</h1>
+            <h1 class="mb-4">¡Y MÁS VALE QUE TEMAN!</h1>
+
+            <p class="text-[0.6rem] mb-4">Yo te elijo para formar parte del Rodri Fest</p>
+            
+            <div class="bg-yellow-50 p-3 rounded-lg border-2 border-yellow-400 text-[0.5rem] space-y-3 text-left">
+                <p><strong>📅 FECHA:</strong> Sábado 28 de febrero</p>
+                <p><strong>🕒 HORA:</strong> 4:00 PM</p>
+                <p><strong>📍 LUGAR:</strong> Centro Pokemon García (Calle Tromen 125, Col. Vista Montaña, 3er sector)</p>
+            </div>
+            
+            <p class="text-[0.45rem] mt-6 text-gray-400 uppercase">¡Te esperamos para la batalla!</p>
+        </div>
+    </div>
+
+    <script>
+        const audioOpen = document.getElementById('audioOpen');
+        const audioPikachu = document.getElementById('audioPikachu');
+        const audioTheme = document.getElementById('audioTheme');
+        const card = document.getElementById('invitationCard');
+        const wrapper = document.getElementById('wrapper');
+        const trigger = document.getElementById('pokeballTrigger');
+
+        let isOpened = false;
+
+        function createSparkles() {
+            for(let i=0; i<15; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle text-yellow-500 text-xl';
+                sparkle.innerHTML = '✦';
+                sparkle.style.left = '50%';
+                sparkle.style.top = '50%';
+                const x = (Math.random() - 0.5) * 300;
+                const y = (Math.random() - 0.5) * 300;
+                sparkle.style.setProperty('--tw-x', `${x}px`);
+                sparkle.style.setProperty('--tw-y', `${y}px`);
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        async function handleOpen(e) {
+            if (isOpened) return;
+            isOpened = true;
+
+            // IMPORTANTE PARA iOS: Desbloquear audios en la primera interacción
+            audioOpen.play().catch(() => {});
+            audioPikachu.load();
+            audioTheme.load();
+
+            wrapper.classList.add('opened');
+            
+            // Permitir scroll después de abrir si el contenido es largo
+            document.body.style.overflow = 'auto';
+            document.body.style.touchAction = 'auto';
+
+            setTimeout(() => {
+                createSparkles();
+                card.classList.add('active');
+                
+                setTimeout(() => {
+                    audioPikachu.play().catch(err => console.log("iOS Bloqueó Pikachu"));
+                    audioTheme.volume = 0.2;
+                    audioTheme.play().catch(err => console.log("iOS Bloqueó Música"));
+                }, 300);
+            }, 400);
+        }
+
+        // Eventos para máxima compatibilidad
+        trigger.addEventListener('click', handleOpen);
+        trigger.addEventListener('touchstart', function(e) {
+            e.preventDefault(); // Evita el click fantasma
+            handleOpen();
+        }, { passive: false });
+
+    </script>
+</body>
+</html>
